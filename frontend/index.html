@@ -1,0 +1,230 @@
+ <!DOCTYPE html>
+<html lang="en" data-color-scheme="auto">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anime Tracker - Track Your Favorite Shows</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header__content">
+                <div class="header__logo">
+                    <h1 class="logo">🎌 AnimeTracker</h1>
+                </div>
+                
+                <nav class="header__nav">
+                    <button class="nav-btn active" data-tab="dashboard">Dashboard</button>
+                    <button class="nav-btn" data-tab="clubs">Clubs</button>
+                    <button class="nav-btn" data-tab="admin" id="admin-nav" style="display: none;">Admin</button>
+                </nav>
+                
+                <div class="header__actions">
+                    <button class="btn btn--sm theme-toggle" id="theme-toggle">
+                        <span class="theme-icon">🌙</span>
+                    </button>
+                    <div class="user-profile">
+                        <img class="user-avatar" id="user-avatar" src="" alt="User Avatar">
+                        <span class="username" id="username"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <div class="container">
+                <!-- Filters and Search -->
+                <div class="filters-section">
+                    <div class="search-bar">
+                        <input type="text" class="form-control" placeholder="Search anime and movies.." id="search-input">
+                    </div>
+                    <div class="filter-buttons">
+                        <button class="btn btn--outline filter-btn active" data-filter="all">All</button>
+                        <button class="btn btn--outline filter-btn" data-filter="anime">Anime</button>
+                        <button class="btn btn--outline filter-btn" data-filter="tv">TV Series</button>
+                        <button class="btn btn--outline filter-btn" data-filter="movie">Movies</button>
+                    </div>
+                </div>
+
+                <!-- Watchlist Section -->
+                <section class="watchlist-section">
+                    <h2>My Watchlist</h2>
+                    <div class="watchlist-grid" id="watchlist-grid">
+                        <!-- Watchlist items will be populated here -->
+                    </div>
+                </section>
+
+                <!-- Browse Shows Section -->
+                <section class="browse-section">
+                    <h2>Browse Shows</h2>
+                    <div class="shows-grid" id="shows-grid">
+                        <!-- Show cards will be populated here -->
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- Clubs Tab -->
+        <div id="clubs" class="tab-content">
+            <div class="container">
+                <h2>My Clubs</h2>
+                <div class="clubs-grid" id="clubs-grid">
+                    <!-- Club cards will be populated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Tab -->
+        <div id="admin" class="tab-content">
+            <div class="container">
+                <h2>Admin Panel</h2>
+                <div class="admin-sections">
+                    <div class="card">
+                        <div class="card__header">
+                            <h3>Moderation Queue</h3>
+                        </div>
+                        <div class="card__body">
+                            <p>No pending items to moderate.</p>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card__header">
+                            <h3>User Management</h3>
+                        </div>
+                        <div class="card__body">
+                            <div class="admin-stats">
+                                <div class="stat-item">
+                                    <span class="stat-number">4</span>
+                                    <span class="stat-label">Total Users</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-number">2</span>
+                                    <span class="stat-label">Active Clubs</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Show Detail Modal -->
+    <div class="modal hidden" id="show-modal">
+        <div class="modal__backdrop"></div>
+        <div class="modal__content">
+            <div class="modal__header">
+                <h3 id="modal-show-title"></h3>
+                <button class="modal__close" id="modal-close">&times;</button>
+            </div>
+            <div class="modal__body">
+                <div class="show-detail">
+                    <div class="show-detail__hero">
+                        <img class="show-poster" id="modal-show-poster" src="" alt="Show poster">
+                        <div class="show-info">
+                            <p class="show-description" id="modal-show-description"></p>
+                            <div class="show-meta">
+                                <span class="show-year" id="modal-show-year"></span>
+                                <span class="show-rating" id="modal-show-rating"></span>
+                                <span class="show-status" id="modal-show-status"></span>
+                            </div>
+                            <div class="streaming-badges" id="modal-streaming-badges"></div>
+                            <div class="watchlist-actions">
+                                <select class="form-control watchlist-status" id="watchlist-status">
+                                    <option value="">Add to Watchlist</option>
+                                    <option value="Watching">Watching</option>
+                                    <option value="Completed">Completed</option>
+                                    <option value="On Hold">On Hold</option>
+                                    <option value="Dropped">Dropped</option>
+                                    <option value="Plan to Watch">Plan to Watch</option>
+                                </select>
+                                <button class="btn btn--primary" id="save-watchlist">Save</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="show-reviews" id="show-reviews">
+                        <h4>Reviews</h4>
+                        <div class="reviews-list" id="reviews-list"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Club Detail Modal -->
+    <div class="modal hidden" id="club-modal">
+        <div class="modal__backdrop"></div>
+        <div class="modal__content">
+            <div class="modal__header">
+                <h3 id="modal-club-name"></h3>
+                <button class="modal__close" id="club-modal-close">&times;</button>
+            </div>
+            <div class="modal__body">
+                <div class="club-detail">
+                    <p class="club-description" id="modal-club-description"></p>
+                    <div class="club-members">
+                        <h4>Members (<span id="modal-club-member-count"></span>)</h4>
+                    </div>
+                    <div class="club-polls" id="club-polls">
+                        <h4>Active Polls</h4>
+                        <div class="polls-list" id="polls-list"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Review Modal -->
+    <div class="modal hidden" id="review-modal">
+        <div class="modal__backdrop"></div>
+        <div class="modal__content">
+            <div class="modal__header">
+                <h3>Write a Review</h3>
+                <button class="modal__close" id="review-modal-close">&times;</button>
+            </div>
+            <div class="modal__body">
+                <form id="review-form">
+                    <div class="form-group">
+                        <label class="form-label">Rating</label>
+                        <div class="star-rating" id="star-rating">
+                            <span class="star" data-rating="1">★</span>
+                            <span class="star" data-rating="2">★</span>
+                            <span class="star" data-rating="3">★</span>
+                            <span class="star" data-rating="4">★</span>
+                            <span class="star" data-rating="5">★</span>
+                            <span class="star" data-rating="6">★</span>
+                            <span class="star" data-rating="7">★</span>
+                            <span class="star" data-rating="8">★</span>
+                            <span class="star" data-rating="9">★</span>
+                            <span class="star" data-rating="10">★</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="review-content">Review</label>
+                        <textarea class="form-control" id="review-content" rows="4" placeholder="Write your review..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">
+                            <input type="checkbox" id="review-spoiler"> Contains Spoilers
+                        </label>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn--primary">Submit Review</button>
+                        <button type="button" class="btn btn--outline" id="cancel-review">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>

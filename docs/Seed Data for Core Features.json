@@ -1,0 +1,154 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "username": "otaku_master",
+      "email": "otaku@example.com",
+      "password_hash": "hashed_pw1",
+      "role": "user",
+      "bio": "Anime binge-watcher and manga fan."
+    },
+    {
+      "id": 2,
+      "username": "series_buff",
+      "email": "buff@example.com",
+      "password_hash": "hashed_pw2",
+      "role": "user",
+      "bio": "TV series addict, sci-fi lover."
+    },
+    {
+      "id": 3,
+      "username": "admin_kai",
+      "email": "admin@example.com",
+      "password_hash": "hashed_pw3",
+      "role": "admin",
+      "bio": "Managing the community."
+    },
+    {
+      "id": 4,
+      "username": "casual_fan",
+      "email": "casual@example.com",
+      "password_hash": "hashed_pw4",
+      "role": "user",
+      "bio": "Just watching casually."
+    }
+  ],
+
+  "tags": [
+    { "id": 1, "name": "Action" },
+    { "id": 2, "name": "Drama" },
+    { "id": 3, "name": "Comedy" },
+    { "id": 4, "name": "Fantasy" },
+    { "id": 5, "name": "Sci-Fi" },
+    { "id": 6, "name": "Romance" }
+  ],
+
+  "shows": [
+    {
+      "id": 1,
+      "title": "Attack on Titan",
+      "description": "Humans vs Titans in a post-apocalyptic world.",
+      "release_year": 2013,
+      "language": "Japanese",
+      "tags": [1, 2, 4]
+    },
+    {
+      "id": 2,
+      "title": "Stranger Things",
+      "description": "A group of kids uncover supernatural mysteries in Hawkins.",
+      "release_year": 2016,
+      "language": "English",
+      "tags": [2, 4, 5]
+    },
+    {
+      "id": 3,
+      "title": "Naruto",
+      "description": "A ninja’s journey to become Hokage.",
+      "release_year": 2002,
+      "language": "Japanese",
+      "tags": [1, 3, 4]
+    },
+    {
+      "id": 4,
+      "title": "The Witcher",
+      "description": "Monster hunter Geralt navigates a dark fantasy world.",
+      "release_year": 2019,
+      "language": "English",
+      "tags": [1, 2, 4]
+    },
+    {
+      "id": 5,
+      "title": "Your Name",
+      "description": "A romantic anime movie about two teens connected by fate.",
+      "release_year": 2016,
+      "language": "Japanese",
+      "tags": [2, 4, 6]
+    }
+  ],
+
+  "seasons": [
+    { "id": 1, "show_id": 1, "season_number": 1 },
+    { "id": 2, "show_id": 1, "season_number": 2 },
+    { "id": 3, "show_id": 2, "season_number": 1 },
+    { "id": 4, "show_id": 2, "season_number": 2 },
+    { "id": 5, "show_id": 3, "season_number": 1 },
+    { "id": 6, "show_id": 3, "season_number": 2 },
+    { "id": 7, "show_id": 4, "season_number": 1 },
+    { "id": 8, "show_id": 4, "season_number": 2 },
+    { "id": 9, "show_id": 5, "season_number": 1 }
+  ],
+
+  "episodes": [
+    { "id": 1, "season_id": 1, "episode_number": 1, "title": "To You, in 2000 Years", "air_date": "2013-04-06" },
+    { "id": 2, "season_id": 1, "episode_number": 2, "title": "That Day", "air_date": "2013-04-13" },
+    { "id": 3, "season_id": 1, "episode_number": 3, "title": "A Dim Light", "air_date": "2013-04-20" },
+
+    { "id": 4, "season_id": 3, "episode_number": 1, "title": "The Vanishing of Will Byers", "air_date": "2016-07-15" },
+    { "id": 5, "season_id": 3, "episode_number": 2, "title": "The Weirdo on Maple Street", "air_date": "2016-07-15" },
+    { "id": 6, "season_id": 3, "episode_number": 3, "title": "Holly, Jolly", "air_date": "2016-07-15" }
+  ],
+
+  "clubs": [
+    {
+      "id": 1,
+      "name": "AoT Fans",
+      "description": "Discuss every Titan theory!",
+      "owner_id": 1,
+      "members": [1, 2]
+    },
+    {
+      "id": 2,
+      "name": "Stranger Squad",
+      "description": "Everything Hawkins & the Upside Down.",
+      "owner_id": 2,
+      "members": [2, 3, 4]
+    }
+  ],
+
+  "polls": [
+    { "id": 1, "club_id": 1, "question": "Best Titan shifter?", "options": ["Eren", "Reiner", "Annie"], "votes": {"Eren": 5, "Reiner": 2, "Annie": 3} },
+    { "id": 2, "club_id": 2, "question": "Best Stranger Things character?", "options": ["Eleven", "Dustin", "Steve"], "votes": {"Eleven": 7, "Dustin": 4, "Steve": 2} }
+  ],
+
+  "reviews": [
+    { "id": 1, "user_id": 1, "show_id": 1, "rating": 9, "content": "Absolutely mind-blowing anime." },
+    { "id": 2, "user_id": 2, "show_id": 2, "rating": 8, "content": "Great nostalgic vibes." }
+  ],
+
+  "comments": [
+    { "id": 1, "user_id": 2, "review_id": 1, "content": "Totally agree, AoT is top-tier!" },
+    { "id": 2, "user_id": 4, "review_id": 2, "content": "I loved season 3 the most." }
+  ],
+
+  "reminders": [
+    { "id": 1, "user_id": 1, "episode_id": 2, "remind_at": "2025-10-01T19:00:00Z" },
+    { "id": 2, "user_id": 2, "episode_id": 4, "remind_at": "2025-10-02T20:00:00Z" }
+  ],
+
+  "streaming": [
+    { "show_id": 1, "platform": "Crunchyroll", "url": "https://crunchyroll.com/aot" },
+    { "show_id": 2, "platform": "Netflix", "url": "https://netflix.com/strangerthings" },
+    { "show_id": 4, "platform": "Netflix", "url": "https://netflix.com/witcher" },
+    { "show_id": 5, "platform": "Amazon Prime", "url": "https://primevideo.com/yourname" }
+  ]
+}

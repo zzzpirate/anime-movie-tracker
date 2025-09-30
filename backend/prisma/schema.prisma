@@ -1,0 +1,180 @@
+// backend/prisma/schema.prisma
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id           String     @id @default(cuid())
+  username     String     @unique
+  email        String     @unique
+  passwordHash String
+  avatarUrl    String?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  watchlists   Watchlist[]
+  clubs        ClubMember[]
+  reviews      Review[]
+  comments     Comment[]
+  reminders    Reminder[]
+  polls        PollVote[]
+}
+
+model Show {
+  id           String    @id @default(cuid())
+  title        String
+  description  String
+  coverImage   String?
+  type         ShowType
+  releaseYear  Int?
+  language     String?
+  createdAt    DateTime  @default(now())
+  reminders    Reminder[]
+
+  episodes     Episode[]
+  tags         ShowTag[]
+  reviews      Review[]
+  watchlists   Watchlist[]
+}
+
+enum ShowType {
+  ANIME
+  TV_SERIES
+  MOVIE
+}
+
+model Episode {
+  id       String   @id @default(cuid())
+  showId   String
+  number   Int
+  title    String
+  airDate  DateTime?
+  duration Int?
+  reminders Reminder[]
+
+  show     Show   @relation(fields: [showId], references: [id])
+}
+
+model Watchlist {
+  id       String   @id @default(cuid())
+  userId   String
+  showId   String
+  status   WatchStatus
+  progress Int      @default(0)
+
+  user     User @relation(fields: [userId], references: [id])
+  show     Show @relation(fields: [showId], references: [id])
+}
+
+enum WatchStatus {
+  WATCHING
+  COMPLETED
+  ON_HOLD
+  DROPPED
+  PLAN_TO_WATCH
+}
+
+model Review {
+  id        String    @id @default(cuid())
+  userId    String
+  showId    String
+  rating    Int
+  content   String
+  createdAt DateTime  @default(now())
+
+  user      User @relation(fields: [userId], references: [id])
+  show      Show @relation(fields: [showId], references: [id])
+  comments  Comment[]
+}
+
+model Comment {
+  id        String    @id @default(cuid())
+  reviewId  String
+  userId    String
+  content   String
+  createdAt DateTime  @default(now())
+
+  review    Review @relation(fields: [reviewId], references: [id])
+  user      User   @relation(fields: [userId], references: [id])
+}
+
+model Club {
+  id        String        @id @default(cuid())
+  name      String
+  about     String?
+  createdAt DateTime      @default(now())
+
+  members   ClubMember[]
+  polls     Poll[]
+}
+
+model ClubMember {
+  id     String   @id @default(cuid())
+  clubId String
+  userId String
+  role   ClubRole
+
+  club   Club @relation(fields: [clubId], references: [id])
+  user   User @relation(fields: [userId], references: [id])
+}
+
+enum ClubRole {
+  OWNER
+  MODERATOR
+  MEMBER
+}
+
+model Poll {
+  id        String   @id @default(cuid())
+  clubId    String
+  question  String
+  options   String[] // ["Option A", "Option B"]
+  createdAt DateTime @default(now())
+
+  club      Club     @relation(fields: [clubId], references: [id])
+  votes     PollVote[]
+}
+
+model PollVote {
+  id     String   @id @default(cuid())
+  pollId String
+  userId String
+  choice Int
+
+  poll   Poll @relation(fields: [pollId], references: [id])
+  user   User @relation(fields: [userId], references: [id])
+}
+
+model Reminder {
+  id        String    @id @default(cuid())
+  userId    String
+  showId    String
+  episodeId String? //optional, if null remind for the whole show
+  remindAt  DateTime
+
+  user      User    @relation(fields: [userId], references: [id])
+  show      Show    @relation(fields: [showId], references: [id])
+  episode   Episode? @relation(fields: [episodeId], references: [id])
+}
+
+model Tag {
+  id    String   @id @default(cuid())
+  name  String   @unique
+
+  shows ShowTag[]
+}
+
+model ShowTag {
+  id     String @id @default(cuid())
+  showId String
+  tagId  String
+
+  show   Show @relation(fields: [showId], references: [id])
+  tag    Tag  @relation(fields: [tagId], references: [id])
+}

@@ -1,0 +1,229 @@
+# Create main backend files with NestJS TypeORM implementation
+
+# Create package.json
+package_json = {
+    "name": "anime-tracker-backend",
+    "version": "0.0.1",
+    "description": "Anime & TV Series Tracker Backend API",
+    "author": "Developer",
+    "private": True,
+    "license": "MIT",
+    "scripts": {
+        "build": "nest build",
+        "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
+        "start": "nest start",
+        "start:dev": "nest start --watch",
+        "start:debug": "nest start --debug --watch",
+        "start:prod": "node dist/main",
+        "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
+        "test": "jest",
+        "test:watch": "jest --watch",
+        "test:cov": "jest --coverage",
+        "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
+        "test:e2e": "jest --config ./test/jest-e2e.json",
+        "typeorm": "typeorm-ts-node-commonjs",
+        "migration:generate": "npm run typeorm -- migration:generate ./migrations/Migration -d ./src/database/data-source.ts",
+        "migration:run": "npm run typeorm -- migration:run -d ./src/database/data-source.ts",
+        "migration:revert": "npm run typeorm -- migration:revert -d ./src/database/data-source.ts",
+        "seed": "ts-node -r tsconfig-paths/register ./src/database/seeds/seed.ts"
+    },
+    "dependencies": {
+        "@nestjs/common": "^10.0.0",
+        "@nestjs/core": "^10.0.0",
+        "@nestjs/platform-express": "^10.0.0",
+        "@nestjs/typeorm": "^10.0.0",
+        "@nestjs/jwt": "^10.1.0",
+        "@nestjs/passport": "^10.0.0",
+        "@nestjs/config": "^3.0.0",
+        "@nestjs/websockets": "^10.0.0",
+        "@nestjs/platform-socket.io": "^10.0.0",
+        "@nestjs/schedule": "^3.0.1",
+        "typeorm": "^0.3.17",
+        "pg": "^8.11.0",
+        "redis": "^4.6.7",
+        "bcryptjs": "^2.4.3",
+        "passport": "^0.6.0",
+        "passport-jwt": "^4.0.1",
+        "passport-local": "^1.0.0",
+        "class-validator": "^0.14.0",
+        "class-transformer": "^0.5.1",
+        "socket.io": "^4.7.1",
+        "bull": "^4.10.4",
+        "nodemailer": "^6.9.3",
+        "multer": "^1.4.5-lts.1",
+        "reflect-metadata": "^0.1.13",
+        "rxjs": "^7.8.1"
+    },
+    "devDependencies": {
+        "@nestjs/cli": "^10.0.0",
+        "@nestjs/schematics": "^10.0.0",
+        "@nestjs/testing": "^10.0.0",
+        "@types/express": "^4.17.17",
+        "@types/jest": "^29.5.2",
+        "@types/node": "^20.3.1",
+        "@types/supertest": "^2.0.12",
+        "@types/bcryptjs": "^2.4.2",
+        "@types/passport-jwt": "^3.0.8",
+        "@types/passport-local": "^1.0.35",
+        "@types/multer": "^1.4.7",
+        "@typescript-eslint/eslint-plugin": "^6.0.0",
+        "@typescript-eslint/parser": "^6.0.0",
+        "eslint": "^8.42.0",
+        "eslint-config-prettier": "^9.0.0",
+        "eslint-plugin-prettier": "^5.0.0",
+        "jest": "^29.5.0",
+        "prettier": "^3.0.0",
+        "source-map-support": "^0.5.21",
+        "supertest": "^6.3.3",
+        "ts-jest": "^29.1.0",
+        "ts-loader": "^9.4.3",
+        "ts-node": "^10.9.1",
+        "tsconfig-paths": "^4.2.0",
+        "typescript": "^5.1.3"
+    },
+    "jest": {
+        "moduleFileExtensions": ["js", "json", "ts"],
+        "rootDir": "src",
+        "testRegex": ".*\\.spec\\.ts$",
+        "transform": {"^.+\\.(t|j)s$": "ts-jest"},
+        "collectCoverageFrom": ["**/*.(t|j)s"],
+        "coverageDirectory": "../coverage",
+        "testEnvironment": "node"
+    }
+}
+
+with open('package.json', 'w') as f:
+    json.dump(package_json, f, indent=2)
+
+print("Created package.json")
+
+# Create tsconfig.json
+tsconfig = {
+    "compilerOptions": {
+        "module": "commonjs",
+        "declaration": True,
+        "removeComments": True,
+        "emitDecoratorMetadata": True,
+        "experimentalDecorators": True,
+        "allowSyntheticDefaultImports": True,
+        "target": "ES2021",
+        "sourceMap": True,
+        "outDir": "./dist",
+        "baseUrl": "./",
+        "incremental": True,
+        "skipLibCheck": True,
+        "strictNullChecks": False,
+        "noImplicitAny": False,
+        "strictBindCallApply": False,
+        "forceConsistentCasingInFileNames": False,
+        "noFallthroughCasesInSwitch": False,
+        "paths": {"@/*": ["src/*"]}
+    }
+}
+
+with open('tsconfig.json', 'w') as f:
+    json.dump(tsconfig, f, indent=2)
+
+print("Created tsconfig.json")
+
+# Create nest-cli.json
+nest_cli = {
+    "$schema": "https://json.schemastore.org/nest-cli",
+    "collection": "@nestjs/schematics",
+    "sourceRoot": "src",
+    "compilerOptions": {
+        "deleteOutDir": True,
+        "webpack": True,
+        "tsConfigPath": "tsconfig.json"
+    }
+}
+
+with open('nest-cli.json', 'w') as f:
+    json.dump(nest_cli, f, indent=2)
+
+print("Created nest-cli.json")
+
+# Create .env.example
+env_example = """# Database
+DATABASE_HOST=localhost
+DATABASE_PORT=5432
+DATABASE_USERNAME=postgres
+DATABASE_PASSWORD=password
+DATABASE_NAME=anime_tracker
+
+# JWT
+JWT_SECRET=your-super-secret-jwt-key
+JWT_EXPIRES_IN=7d
+
+# Redis
+REDIS_HOST=localhost
+REDIS_PORT=6379
+
+# Email
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=your-email@gmail.com
+SMTP_PASS=your-app-password
+
+# App
+PORT=3000
+NODE_ENV=development
+"""
+
+with open('.env.example', 'w') as f:
+    f.write(env_example)
+
+print("Created .env.example")
+
+# Create docker-compose.yml
+docker_compose = """version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: anime-tracker-db
+    environment:
+      POSTGRES_DB: anime_tracker
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./migrations:/docker-entrypoint-initdb.d
+
+  redis:
+    image: redis:7-alpine
+    container_name: anime-tracker-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  app:
+    build: .
+    container_name: anime-tracker-api
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - DATABASE_HOST=postgres
+      - REDIS_HOST=redis
+    depends_on:
+      - postgres
+      - redis
+    volumes:
+      - ./src:/app/src
+      - ./uploads:/app/uploads
+
+volumes:
+  postgres_data:
+  redis_data:
+"""
+
+with open('docker-compose.yml', 'w') as f:
+    f.write(docker_compose)
+
+print("Created docker-compose.yml")
+
+print("✅ All configuration files created successfully!")

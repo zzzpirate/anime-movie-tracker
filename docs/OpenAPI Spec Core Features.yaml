@@ -1,0 +1,797 @@
+openapi: 3.0.3
+info:
+  title: Anime & TV Tracker API
+  version: '1.0.0'
+  description: |
+    OpenAPI v3 specification for the Anime & TV Series Tracker application. Provides endpoints for shows, seasons, episodes, user watchlists, polls, votes, reviews, comments, reminders, streaming availability, clubs, and admin operations.
+servers:
+  - url: https://api.example.com/v1
+    description: Production server
+  - url: http://localhost:4000/v1
+    description: Local development
+security:
+  - bearerAuth: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Error:
+      type: object
+      properties:
+        message:
+          type: string
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        display_name:
+          type: string
+        email:
+          type: string
+        avatar_url:
+          type: string
+        role:
+          type: string
+          enum: [user, moderator, admin]
+        timezone:
+          type: string
+        theme:
+          type: string
+          enum: [auto, dark, light]
+    AuthResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+    Show:
+      type: object
+      properties:
+        id:
+          type: integer
+        tmdb_id:
+          type: integer
+        title:
+          type: string
+        type:
+          type: string
+          enum: [anime, tv, movie]
+        poster_url:
+          type: string
+        backdrop_url:
+          type: string
+        synopsis:
+          type: string
+        release_year:
+          type: integer
+        language:
+          type: string
+        status:
+          type: string
+          enum: [ongoing, finished]
+    Season:
+      type: object
+      properties:
+        id:
+          type: integer
+        show_id:
+          type: integer
+        season_number:
+          type: integer
+        title:
+          type: string
+    Episode:
+      type: object
+      properties:
+        id:
+          type: integer
+        show_id:
+          type: integer
+        season_id:
+          type: integer
+        episode_number:
+          type: integer
+        title:
+          type: string
+        air_date:
+          type: string
+          format: date-time
+        runtime:
+          type: integer
+        overview:
+          type: string
+    WatchlistItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: integer
+        show_id:
+          type: integer
+        status:
+          type: string
+          enum: [All, Watching, Completed, On Hold, Dropped, Plan to Watch]
+        score:
+          type: integer
+        progress:
+          type: object
+          properties:
+            episodes_watched:
+              type: integer
+            last_watched_episode_id:
+              type: integer
+    Poll:
+      type: object
+      properties:
+        id:
+          type: integer
+        club_id:
+          type: integer
+        show_id:
+          type: integer
+        episode_id:
+          type: integer
+        question:
+          type: string
+        options:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              text:
+                type: string
+        settings:
+          type: object
+          properties:
+            anonymous:
+              type: boolean
+            multi_select:
+              type: boolean
+            expires_at:
+              type: string
+              format: date-time
+    PollResults:
+      type: object
+      properties:
+        pollId:
+          type: integer
+        options:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              text:
+                type: string
+              votes:
+                type: integer
+        totalVotes:
+          type: integer
+        userVoted:
+          type: boolean
+    PollVote:
+      type: object
+      properties:
+        poll_id:
+          type: integer
+        option_ids:
+          type: array
+          items:
+            type: string
+    Review:
+      type: object
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: integer
+        show_id:
+          type: integer
+        episode_id:
+          type: integer
+        rating:
+          type: integer
+        body:
+          type: string
+        spoiler:
+          type: boolean
+        visibility:
+          type: string
+          enum: [public, private, club-only]
+    Comment:
+      type: object
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: integer
+        parent_comment_id:
+          type: integer
+        review_id:
+          type: integer
+        show_id:
+          type: integer
+        episode_id:
+          type: integer
+        body:
+          type: string
+        spoiler:
+          type: boolean
+    Reminder:
+      type: object
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: integer
+        episode_id:
+          type: integer
+        remind_at:
+          type: string
+          format: date-time
+        timezone:
+          type: string
+        method:
+          type: string
+          enum: [push, email, calendar]
+    StreamingAvailability:
+      type: object
+      properties:
+        id:
+          type: integer
+        show_id:
+          type: integer
+        provider_id:
+          type: integer
+        link:
+          type: string
+        country:
+          type: string
+        type:
+          type: string
+          enum: [subscription, rent, buy, free_ad]
+    Club:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+        visibility:
+          type: string
+          enum: [public, private, secret]
+        owner_id:
+          type: integer
+paths:
+  /auth/register:
+    post:
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                email:
+                  type: string
+                password:
+                  type: string
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /auth/login:
+    post:
+      summary: Login user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                password:
+                  type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          description: Unauthorized
+  /users/me:
+    get:
+      summary: Get current user profile
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+  /shows:
+    get:
+      summary: List shows with filtering & pagination
+      parameters:
+        - in: query
+          name: q
+          schema:
+            type: string
+        - in: query
+          name: genre
+          schema:
+            type: string
+        - in: query
+          name: language
+          schema:
+            type: string
+        - in: query
+          name: year
+          schema:
+            type: integer
+        - in: query
+          name: page
+          schema:
+            type: integer
+        - in: query
+          name: limit
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Paginated shows
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Show'
+                  total:
+                    type: integer
+  /shows/{showId}:
+    get:
+      summary: Get show details
+      parameters:
+        - in: path
+          name: showId
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Show object
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Show'
+                  - type: object
+                    properties:
+                      seasons:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Season'
+                      streaming_availability:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/StreamingAvailability'
+  /seasons/{seasonId}/episodes:
+    get:
+      summary: List episodes in a season
+      parameters:
+        - in: path
+          name: seasonId
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Episodes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Episode'
+  /users/{userId}/watchlist:
+    get:
+      summary: Get a user's watchlist (respect privacy)
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Watchlist
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WatchlistItem'
+    post:
+      summary: Add or update watchlist item
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                show_id:
+                  type: integer
+                status:
+                  type: string
+                score:
+                  type: integer
+                progress:
+                  type: object
+      responses:
+        '200':
+          description: Updated item
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WatchlistItem'
+  /clubs:
+    get:
+      summary: List clubs
+      responses:
+        '200':
+          description: Clubs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Club'
+    post:
+      summary: Create a club
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                slug:
+                  type: string
+                description:
+                  type: string
+                visibility:
+                  type: string
+      responses:
+        '201':
+          description: Created
+  /clubs/{clubId}/polls:
+    get:
+      summary: List polls in a club
+      parameters:
+        - in: path
+          name: clubId
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Polls
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Poll'
+    post:
+      summary: Create poll in club
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                question:
+                  type: string
+                options:
+                  type: array
+                  items:
+                    type: object
+                settings:
+                  type: object
+      responses:
+        '201':
+          description: Created poll
+  /polls/{pollId}:
+    get:
+      summary: Get poll details and results
+      parameters:
+        - in: path
+          name: pollId
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Poll with results
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PollResults'
+  /polls/{pollId}/vote:
+    post:
+      summary: Cast a vote on a poll
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: pollId
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PollVote'
+      responses:
+        '200':
+          description: Vote accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+  /shows/{showId}/reviews:
+    get:
+      summary: Get reviews for a show
+      parameters:
+        - in: path
+          name: showId
+          required: true
+          schema:
+            type: integer
+        - in: query
+          name: page
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Reviews
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Review'
+    post:
+      summary: Create a review
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Review'
+      responses:
+        '201':
+          description: Created
+  /reviews/{reviewId}/comments:
+    post:
+      summary: Comment on a review
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: reviewId
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Comment'
+      responses:
+        '201':
+          description: Comment created
+  /reminders:
+    post:
+      summary: Create a reminder for an episode
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                episode_id:
+                  type: integer
+                remind_at:
+                  type: string
+                  format: date-time
+                timezone:
+                  type: string
+                method:
+                  type: string
+      responses:
+        '201':
+          description: Reminder scheduled
+  /shows/{showId}/streaming:
+    get:
+      summary: Get streaming availability for a show
+      parameters:
+        - in: path
+          name: showId
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Availability
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StreamingAvailability'
+  /admin/moderation/flags:
+    get:
+      summary: Admin endpoint: list flagged items for moderation
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Flags
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    target_type:
+                      type: string
+                    target_id:
+                      type: integer
+                    reason:
+                      type: string
+  /search:
+    get:
+      summary: Search shows with filters and facets (powered by Elasticsearch/Algolia)
+      parameters:
+        - in: query
+          name: q
+          schema:
+            type: string
+        - in: query
+          name: genre
+          schema:
+            type: string
+        - in: query
+          name: language
+          schema:
+            type: string
+        - in: query
+          name: year
+          schema:
+            type: integer
+        - in: query
+          name: page
+          schema:
+            type: integer
+        - in: query
+          name: limit
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Search results with facets
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Show'
+                  facets:
+                    type: object
+                    additionalProperties:
+                      type: integer
+  /export/watchlist/{watchlistId}:
+    get:
+      summary: Export a watchlist as JSON or CSV
+      parameters:
+        - in: path
+          name: watchlistId
+          required: true
+          schema:
+            type: integer
+        - in: query
+          name: format
+          schema:
+            type: string
+            enum: [json,csv]
+      responses:
+        '200':
+          description: File download
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/WatchlistItem'
+tags:
+  - name: auth
+    description: Authentication & user management
+  - name: shows
+    description: Shows, seasons, episodes
+  - name: watchlist
+    description: User watchlist operations
+  - name: clubs
+    description: Clubs, polls, and community features
+  - name: reviews
+    description: Reviews & comments
+  - name: reminders
+    description: Episode reminders
+  - name: admin
+    description: Admin panel operations
